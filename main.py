@@ -56,8 +56,10 @@ CUTLINE = (0, 0, 0)
 
 SVG_CACHE = {}
 
+
 def rl_color(rgb, alpha=1.0):
     return colors.Color(rgb[0] / 255.0, rgb[1] / 255.0, rgb[2] / 255.0, alpha=alpha)
+
 
 def load_rows_csv(path):
     rows = []
@@ -69,10 +71,6 @@ def load_rows_csv(path):
                 return rows
 
             lower_to_actual = {fn.strip().lower(): fn for fn in fieldnames if fn is not None}
-
-            with open("debug_load.txt", "w", encoding="utf-8") as dbg:
-                dbg.write(f"fieldnames: {fieldnames}\n")
-                dbg.write(f"lower_fields: {[fn.lower() for fn in fieldnames]}\n")
 
             if "icons" in lower_to_actual:
                 icons_key = lower_to_actual["icons"]
@@ -112,6 +110,7 @@ def load_rows_csv(path):
 
     return rows
 
+
 def icon_positions(cx, cy, radius, n):
     r = radius
     if n <= 1:
@@ -128,6 +127,7 @@ def icon_positions(cx, cy, radius, n):
     dy = r * 0.32
     return [(cx - dx, cy + dy), (cx + dx, cy + dy), (cx - dx, cy - dy), (cx + dx, cy - dy)]
 
+
 def colors_for_categories(cats):
     out = []
     for cat in cats:
@@ -142,12 +142,14 @@ def colors_for_categories(cats):
             uniq.append(c)
     return uniq[:3]
 
+
 def clamp(v):
     if v < 0:
         return 0
     if v > 255:
         return 255
     return v
+
 
 def mix(c0, c1, t):
     return (
@@ -156,12 +158,14 @@ def mix(c0, c1, t):
         clamp(int(c0[2] + (c1[2] - c0[2]) * t)),
     )
 
+
 def lighten(c, amt):
     return (
         clamp(int(c[0] + (255 - c[0]) * amt)),
         clamp(int(c[1] + (255 - c[1]) * amt)),
         clamp(int(c[2] + (255 - c[2]) * amt)),
     )
+
 
 def make_gradient_png(width_px, height_px, stops):
     if not stops:
@@ -199,6 +203,7 @@ def make_gradient_png(width_px, height_px, stops):
 
     return img
 
+
 def draw_filled_circle(c, cx, cy, radius, stops, dpi=220):
     d_in = (radius * 2) / inch
     px = max(64, int(d_in * dpi))
@@ -216,6 +221,7 @@ def draw_filled_circle(c, cx, cy, radius, stops, dpi=220):
     c.drawImage(ImageReader(buf), cx - radius, cy - radius, width=radius * 2, height=radius * 2, mask="auto")
     c.restoreState()
 
+
 def draw_icon_badge(c, cx, cy, size):
     r = size * 0.66
     c.saveState()
@@ -225,6 +231,7 @@ def draw_icon_badge(c, cx, cy, size):
     c.circle(cx, cy, r, stroke=1, fill=1)
     c.restoreState()
 
+
 def get_svg_drawing(path):
     d = SVG_CACHE.get(path)
     if d is not None:
@@ -232,6 +239,7 @@ def get_svg_drawing(path):
     d = svg2rlg(path)
     SVG_CACHE[path] = d
     return d
+
 
 def draw_svg_icon(c, path, cx, cy, size):
     if not os.path.exists(path):
@@ -247,7 +255,9 @@ def draw_svg_icon(c, path, cx, cy, size):
     renderPDF.draw(d, c, 0, 0)
     c.restoreState()
 
-def avery_22612_centers(page_w, page_h, left_margin_in, top_margin_in, h_pitch_in, v_pitch_in, label_diameter_in, x_offset_in, y_offset_in):
+
+def avery_22612_centers(page_w, page_h, left_margin_in, top_margin_in, h_pitch_in, v_pitch_in, label_diameter_in,
+                        x_offset_in, y_offset_in):
     cols = 3
     rows = 4
     left = (left_margin_in + x_offset_in) * inch
@@ -264,22 +274,23 @@ def avery_22612_centers(page_w, page_h, left_margin_in, top_margin_in, h_pitch_i
             centers.append((cx, cy))
     return centers
 
+
 def make_pdf(
-    data_rows,
-    out_path,
-    content_diameter_in,
-    show_cut_lines=True,
-    template="grid",
-    margin_in=0.35,
-    gap_in=0.18,
-    avery_left_margin_in=0.625,
-    avery_top_margin_in=0.625,
-    avery_h_pitch_in=2.625,
-    avery_v_pitch_in=2.5833333333,
-    avery_label_diameter_in=2.0,
-    x_offset_in=0.0,
-    y_offset_in=0.0,
-    show_label_outline=False,
+        data_rows,
+        out_path,
+        content_diameter_in,
+        show_cut_lines=True,
+        template="grid",
+        margin_in=0.35,
+        gap_in=0.18,
+        avery_left_margin_in=0.625,
+        avery_top_margin_in=0.625,
+        avery_h_pitch_in=2.625,
+        avery_v_pitch_in=2.5833333333,
+        avery_label_diameter_in=2.0,
+        x_offset_in=0.0,
+        y_offset_in=0.0,
+        show_label_outline=False,
 ):
     w, h = letter
     d = content_diameter_in * inch
@@ -324,7 +335,8 @@ def make_pdf(
             step = d + gap
             cols = int((usable_w + gap) // step)
             start_x = margin + (usable_w - (cols * d + (cols - 1) * gap)) / 2 + d / 2
-            start_y = margin + (usable_h - (((per_page + cols - 1) // cols) * d + (((per_page + cols - 1) // cols) - 1) * gap)) / 2 + d / 2
+            start_y = margin + (usable_h - (
+                    ((per_page + cols - 1) // cols) * d + (((per_page + cols - 1) // cols) - 1) * gap)) / 2 + d / 2
 
             page_centers = []
             for idx in range(len(page)):
@@ -390,6 +402,7 @@ def make_pdf(
 
     c.save()
 
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", required=True, help="CSV with columns: spice, icons (pipe-separated categories)")
@@ -417,14 +430,14 @@ def main():
             out=None,
             no_cut_lines=False,
             template="avery22612",
-            content_diameter_in=2.0,     # Full 2in sticker artwork size
+            content_diameter_in=2.0,  # Full 2in sticker artwork size
             x_offset_in=0.0,
             y_offset_in=0.0,
             avery_left_margin_in=0.625,
             avery_top_margin_in=0.625,
             avery_h_pitch_in=2.625,
             avery_v_pitch_in=2.5833333333,
-            avery_label_diameter_in=2.0, # physical Avery label size (DO NOT CHANGE)
+            avery_label_diameter_in=2.0,  # physical Avery label size (DO NOT CHANGE)
             show_label_outline=False,
         )
 
@@ -466,6 +479,7 @@ def main():
     )
 
     print(f"Wrote: {out_path}")
+
 
 if __name__ == "__main__":
     main()
